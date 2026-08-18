@@ -1,0 +1,484 @@
+/* ─────────────────────────────────────────────
+   Nexora Design System  — Black × Orange Edition
+   ───────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&display=swap');
+
+/* ── Tokens ── */
+:root {
+  /* Backgrounds */
+  --bg:         #f9f7f4;          /* warm off-white */
+  --bg-surface: #ffffff;
+  --bg-subtle:  #f2efe9;          /* warm parchment */
+  --bg-dark:    #0d0d0b;          /* near-black for accented areas */
+
+  /* Borders */
+  --border:        #e4e0d8;
+  --border-strong: #ccc8be;
+
+  /* Text */
+  --text-primary:   #0d0d0b;      /* near-black */
+  --text-secondary: #5a5750;
+  --text-tertiary:  #9c9890;
+
+  /* Orange accent */
+  --accent:        #f97316;       /* orange-500 */
+  --accent-hover:  #ea580c;       /* orange-600 */
+  --accent-deep:   #c2410c;       /* orange-700 — for text on light */
+  --accent-subtle: #fff4ec;       /* orange-50 tint */
+  --accent-border: #fed7aa;       /* orange-200 */
+
+  /* Status */
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger:  #dc2626;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Shadows — warm-tinted */
+  --shadow-sm:   0 1px 3px rgba(15,10,0,0.08), 0 1px 2px rgba(15,10,0,0.05);
+  --shadow-md:   0 4px 16px rgba(15,10,0,0.09), 0 2px 4px rgba(15,10,0,0.05);
+  --shadow-lg:   0 16px 48px rgba(15,10,0,0.12), 0 4px 12px rgba(15,10,0,0.07);
+  --shadow-card: 0 0 0 1px var(--border), 0 4px 16px rgba(15,10,0,0.06);
+
+  /* Typography */
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Easing */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+a { color: inherit; text-decoration: none; }
+
+/* ── Typography ── */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.heading-xl {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.heading-lg {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.heading-md {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.body-lg {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.body-sm {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ── Layout ── */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 768px) {
+  .container { padding: 0 16px; }
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background 0.22s var(--ease-out),
+    color      0.22s var(--ease-out),
+    transform  0.22s var(--ease-spring),
+    box-shadow 0.22s var(--ease-out),
+    border-color 0.22s var(--ease-out);
+  white-space: nowrap;
+  line-height: 1;
+  will-change: transform;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(249,115,22,0.30), 0 1px 2px rgba(249,115,22,0.20);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 8px 24px rgba(249,115,22,0.38), 0 2px 6px rgba(249,115,22,0.22);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: 0 2px 6px rgba(249,115,22,0.25);
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-subtle);
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  background: rgba(0,0,0,0.04);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.875rem;
+}
+
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 1rem;
+  border-radius: var(--radius-md);
+}
+
+/* ── Tag ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-radius: 100px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.badge-amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0;
+}
+
+/* ── Section spacing ── */
+.section { padding: 100px 0; }
+.section-sm { padding: 64px 0; }
+
+@media (max-width: 768px) {
+  .section { padding: 64px 0; }
+  .section-sm { padding: 40px 0; }
+}
+
+/* ── Utility ── */
+.text-accent { color: var(--accent); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+
+/* ── Focus ring ── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Scroll reveal animation ── */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.5s ease forwards;
+}
+
+/* ── Product card progress bar ── */
+@keyframes progressFill {
+  from { width: 0%; }
+  to { width: var(--target-width, 75%); }
+}
+
+/* ── Dot pulse ── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.4s ease infinite;
+}
+
+/* ── Question slide transition ── */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideOutLeft {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-16px); }
+}
+
+.slide-in { animation: slideInRight 0.3s ease forwards; }
+.slide-out { animation: slideOutLeft 0.3s ease forwards; }
+
+/* ── Mobile footer links ── */
+@media (max-width: 480px) {
+  .footer-nav-links {
+    gap: 16px !important;
+  }
+  .footer-nav-links li button {
+    font-size: 0.875rem !important;
+    padding: 6px 0 !important;
+  }
+}
+
+/* ── Global overflow guard ── */
+html, body { overflow-x: hidden; max-width: 100%; }
+
+/* ════════════════════════════════════════════════════
+   ANIMATIONS
+   ════════════════════════════════════════════════════ */
+
+/* Hero entrance — eyebrow */
+@keyframes heroEyebrow {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Hero entrance — headline */
+@keyframes heroHeadline {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Hero entrance — body + CTAs */
+@keyframes heroBody {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Hero card floats gently */
+@keyframes heroFloat {
+  0%,100% { transform: translateY(0px); }
+  50%      { transform: translateY(-8px); }
+}
+/* Soft shimmer sweep across primary button */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+/* Subtle accent glow pulse behind headline word */
+@keyframes accentPulse {
+  0%,100% { opacity: 0.08; }
+  50%      { opacity: 0.18; }
+}
+/* Scroll-reveal: sections fade + slide up */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Hero staggered entrance ── */
+.hero-eyebrow-anim {
+  opacity: 0;
+  animation: heroEyebrow 0.55s var(--ease-out) 0.1s forwards;
+}
+.hero-headline-anim {
+  opacity: 0;
+  animation: heroHeadline 0.65s var(--ease-out) 0.25s forwards;
+}
+.hero-body-anim {
+  opacity: 0;
+  animation: heroBody 0.6s var(--ease-out) 0.42s forwards;
+}
+.hero-ctas-anim {
+  opacity: 0;
+  animation: heroBody 0.6s var(--ease-out) 0.55s forwards;
+}
+.hero-stats-anim {
+  opacity: 0;
+  animation: heroBody 0.5s var(--ease-out) 0.7s forwards;
+}
+
+/* ── Floating product card ── */
+.hero-card-float {
+  opacity: 0;
+  animation:
+    heroBody   0.7s var(--ease-out) 0.35s forwards,
+    heroFloat  5s  ease-in-out               1.1s infinite;
+}
+
+/* ── Scroll-reveal base ── */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s var(--ease-out),
+              transform 0.6s var(--ease-out);
+}
+[data-reveal].revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Primary button shimmer ── */
+.btn-primary {
+  background-size: 200% auto;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255,255,255,0.18) 50%,
+    transparent 60%
+  );
+  background-size: 200% auto;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.btn-primary:hover::after {
+  opacity: 1;
+  animation: shimmer 0.7s linear forwards;
+}
+
+/* ── Feature card hover lift (CSS-only, faster than JS) ── */
+.feature-card {
+  transition: box-shadow 0.22s ease, transform 0.22s ease !important;
+}
+.feature-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* ── Navbar link underline slide ── */
+.btn-ghost {
+  position: relative;
+}
+.btn-ghost::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 12px;
+  right: 12px;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
+  border-radius: 2px;
+}
+.btn-ghost:hover::after {
+  transform: scaleX(1);
+}
