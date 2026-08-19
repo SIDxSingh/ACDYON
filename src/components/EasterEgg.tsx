@@ -5,7 +5,6 @@ export function EasterEgg() {
 
   useEffect(() => {
     let typed = '';
-    const secret = 'doabarrelroll';
     
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Backspace') {
