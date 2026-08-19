@@ -41,6 +41,23 @@ This project was built focusing on modern paradigms and zero bloat:
 
 ---
 
+## 📁 Project Structure
+
+```text
+src/
+├── assets/             # Static assets like images and SVGs
+├── components/         # Reusable UI components (Navbar, Button, ProductPreview, etc.)
+├── data/               # Mock data and constants (interviews.ts)
+├── hooks/              # Custom React hooks (useScrollReveal, etc.)
+├── sections/           # Large page sections (Hero, FeatureSection, InterviewDemo, etc.)
+├── utils/              # Helper functions and business logic (feedbackEngine.ts)
+├── App.tsx             # Root component that assembles the sections
+├── index.css           # Global styles and bespoke CSS system
+└── main.tsx            # Application entry point
+```
+
+---
+
 ## 🎯 Easter Eggs
 
 Because building UI should be fun, Nexora includes a few hidden gems:
