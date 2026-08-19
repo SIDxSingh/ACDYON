@@ -1,6 +1,6 @@
 <div align="center">
   
-# 🧠 Engineering Decisions: The Premium Home Page 
+# 🧠 NEXORA: The Premium Home Page 
 **A deep dive into the architecture, trade-offs, and design logic of Nexora.**
 
 ---
