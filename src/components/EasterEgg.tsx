@@ -8,17 +8,24 @@ export function EasterEgg() {
     const secret = 'doabarrelroll';
     
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore special keys (Backspace, Shift, Tab, etc) so they don't ruin the buffer
-      if (e.key.length > 1) return;
+      if (e.key === 'Backspace') {
+        typed = typed.slice(0, -1);
+        return;
+      }
+      
+      if (e.key.length > 1) return; // ignore other special keys
       
       typed += e.key.toLowerCase();
-      if (typed.length > secret.length) {
-        typed = typed.slice(typed.length - secret.length);
-      }
-      if (typed === secret) {
+      
+      if (typed.endsWith('do a barrel roll') || typed.endsWith('doabarrelroll')) {
         setSpin(true);
         setTimeout(() => setSpin(false), 2000); // spin lasts 2s
-        typed = '';
+        typed = ''; // clear buffer
+      }
+      
+      // Prevent buffer from growing infinitely
+      if (typed.length > 50) {
+        typed = typed.slice(-25);
       }
     };
     
@@ -28,13 +35,13 @@ export function EasterEgg() {
 
   useEffect(() => {
     if (spin) {
-      const html = document.documentElement;
-      html.style.transition = 'transform 2s cubic-bezier(0.25, 0.1, 0.25, 1)';
-      html.style.transform = 'rotate(360deg)';
+      const target = document.body;
+      target.style.transition = 'transform 2s cubic-bezier(0.25, 0.1, 0.25, 1)';
+      target.style.transform = 'rotate(360deg)';
       
       const timeout = setTimeout(() => {
-        html.style.transition = 'none';
-        html.style.transform = 'none';
+        target.style.transition = 'none';
+        target.style.transform = 'none';
       }, 2000);
       
       return () => clearTimeout(timeout);

@@ -1,78 +1,79 @@
 <div align="center">
-  <h1>✨ Nexora ✨</h1>
-  <p><strong>Practice the interview. Not just the answers.</strong></p>
-  <p><i>A Premium Home Page Submission for the Acdyon Technologies "Build It Like You Mean It" Challenge</i></p>
+  
+# 🌌 Nexora
+
+**Practice with purpose. Built for the Acdyon Technologies Frontend Challenge.**
+
+[![React 19](https://img.shields.io/badge/React-19-06b6d4?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-Fast-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+
+*A premium, high-contrast, dark-mode landing page designed to WOW.*
+
+---
 </div>
 
----
+## 🚀 The Vision
 
-## 📖 Overview
-Nexora is a mock AI-driven interview platform designed to give candidates structured feedback, realistic practice sessions, and targeted improvements. This project is my frontend challenge submission focusing heavily on **UI craft, product thinking, responsiveness, and honesty in design**.
+**Nexora** is an AI-powered mock interview simulator wrapped in a breathtakingly premium aesthetic. Designed specifically for **Part 2 of the Acdyon Technologies Engineering Frontend Challenge ("Build It Like You Mean It")**, this project eschews generic templates in favor of a bespoke, dynamic, and hyper-responsive user experience. 
 
-> **Note:** The focus of this challenge was to build a highly polished landing page that looks shipped, not just scaffolded. There is no real AI or backend attached; the interactions are meant to demonstrate the product experience visually.
-
----
-
-## 🚀 Features
-- **Interactive Product Hero:** The hero section doesn't just describe the product; it *shows* it. The interactive interview card demonstrates the core voice loop (idle → recording → feedback).
-- **Custom Design System:** Built with vanilla CSS custom properties featuring a highly tailored "Deep Space × Neon" aesthetic.
-- **Scroll Reveal & Micro-Interactions:** Carefully paced scroll animations, subtle 3D card tilts, hover lifts, and glowing shadows that earn their keep.
-- **Honest Copy:** No fabricated testimonials, no fake user counts, and no placeholder company logos. The copy sells the product's actual proposed value.
-- **Fully Responsive:** Perfectly functional and beautiful from 390px mobile screens up to 1440px desktop displays.
+It’s not just a landing page; it’s an interactive journey showcasing what frontend engineering can look like when performance meets world-class design.
 
 ---
 
-## 🛠 Tech Stack
-- **React 19 & TypeScript:** For component architecture and type safety.
-- **Vite 8:** Lightning-fast local dev loop and optimized production builds.
-- **Vanilla CSS:** Explicit, hand-written design tokens (`index.css`) for total control over gradients, shadows, and spacing.
-- **Lucide React:** Clean, consistent iconography.
+## ✨ Features That Stand Out
 
-*(No Next.js overhead, no Tailwind utility soup, no heavy component libraries.)*
-
----
-
-## 🎮 Easter Eggs
-Keep an eye out for hidden interactions!
-- **Spiderman Scroll:** Look closely as you scroll down the page!
-- **Barrel Roll:** Try typing a classic internet easter egg (`doabarrelroll`) anywhere on the page and watch what happens!
+- **"Watch Magic Demo" Interaction**: Forget boring static images. The hero section features an interactive 3D-tilting card that simulates a user typing a perfect technical answer in real-time, instantly rendering beautiful performance metrics via the custom `feedbackEngine`.
+- **Interactive Interview Practice**: Users can actually test the platform. Select an interview track (Frontend, Backend, Design), answer a question in the sleek text area, and get instant, algorithmic feedback on strengths and areas for improvement.
+- **Deep Space × Neon Aesthetics**: A bespoke design system built from scratch without massive CSS frameworks. Featuring sub-pixel perfect neon glows, glassmorphic overlays, and a subtle starry background noise texture.
+- **Kinetic Typography & Staggered Animations**: The navigation bar drops in seamlessly, desktop links feature expanding glowing underlines, and mobile menus cascade perfectly with tailored CSS cubic-bezier transitions.
+- **Flawless Responsiveness**: Meticulously constrained layouts ensure the experience is identical and uncompromised, whether viewed on a 390px mobile screen or a 1440px ultrawide monitor.
 
 ---
 
-## 📦 Getting Started
+## 🛠️ The Tech Stack
 
-### Local Development
-To run this project locally:
+This project was built focusing on speed, modern paradigms, and zero bloat:
+
+- **Core**: [React 19](https://react.dev/) (Hooks, highly optimized state management)
+- **Language**: [TypeScript](https://www.typescriptlang.org/) (Strict mode, interface-driven design)
+- **Tooling**: [Vite](https://vitejs.dev/) (Lightning-fast HMR and optimized production builds)
+- **Styling**: Vanilla CSS (`index.css`) — Total control over CSS variables, gradients, and keyframe animations without the overhead of heavy utility classes.
+- **Icons**: [Lucide React](https://lucide.dev/) (Clean, consistent SVG icons)
+
+---
+
+## 🎯 The "Bonus" Details (Easter Eggs)
+
+Because building UI should be fun, Nexora includes a few hidden gems:
+- **Do A Barrel Roll**: Type `doabarrelroll` anywhere on the page, and watch the entire DOM execute a buttery-smooth 360-degree spin.
+- **Your Friendly Neighborhood Spiderman**: Scroll down and keep an eye out for a web-slinging visitor dropping in from the top of the viewport.
+
+---
+
+## 🚦 Local Setup
+
+Want to run Nexora locally? It takes less than 30 seconds.
 
 ```bash
-# Install dependencies
+# 1. Clone the repository
+git clone https://github.com/SIDxSingh/ACDYON.git
+
+# 2. Navigate to the directory
+cd ACDYON
+
+# 3. Install dependencies
 npm install
 
-# Start the development server
+# 4. Start the development server
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### Production Build
-```bash
-# Build the project
-npm run build
-
-# Preview the production bundle locally
-npm run preview
-```
+Open `http://localhost:5173` in your browser, and enjoy the magic.
 
 ---
 
-## 📝 Grading Criteria Checklist
-
-- [x] **UI Craft & Taste:** Custom spacing, typography, "Deep Space" theme, constrained and purposeful motion.
-- [x] **Honesty:** Zero fake social proof. 
-- [x] **Responsive:** Works seamlessly without horizontal scroll at all breakpoints.
-- [x] **Bonus Round:** Easter eggs included!
-- [x] **DECISIONS.md:** Included in the repository to explain technical and design trade-offs.
-
----
 <div align="center">
-  <i>Built with intention for Acdyon Technologies.</i>
+  <i>Designed and engineered by Siddharth Singh.</i><br/>
+  <a href="https://www.linkedin.com/in/sidd06/">LinkedIn</a> • <a href="https://github.com/SIDxSingh">GitHub</a>
 </div>
