@@ -4,6 +4,8 @@
 
 **Practice with purpose. Built for the Acdyon Technologies Frontend Challenge.**
 
+[**🚀 View Live Demo**](https://acdyon-delta.vercel.app/)
+
 *A premium, high-contrast, dark-mode landing page designed to stand out.* ✨
 
 ---

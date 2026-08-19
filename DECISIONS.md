@@ -3,6 +3,8 @@
 # 🧠 NEXORA: The Premium Home Page 
 **A deep dive into the architecture, trade-offs, and design logic of Nexora.**
 
+[**🚀 View Live Demo**](https://acdyon-delta.vercel.app/)
+
 ---
 </div>
 
