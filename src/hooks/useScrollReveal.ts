@@ -3,10 +3,11 @@ import { useEffect } from 'react';
 interface UseScrollRevealOptions {
   threshold?: number;
   rootMargin?: string;
+  repeat?: boolean;
 }
 
 export function useScrollReveal(options: UseScrollRevealOptions = {}) {
-  const { threshold = 0.15, rootMargin = '0px 0px -40px 0px' } = options;
+  const { threshold = 0.1, rootMargin = '0px 0px -40px 0px', repeat = true } = options;
 
   useEffect(() => {
     const elements = document.querySelectorAll('[data-reveal]');
@@ -14,12 +15,22 @@ export function useScrollReveal(options: UseScrollRevealOptions = {}) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
+          const el = entry.target as HTMLElement;
+
           if (entry.isIntersecting) {
-            const el = entry.target as HTMLElement;
-            const delay = el.dataset.delay || '0';
-            el.style.transitionDelay = `${delay}ms`;
+            // Apply delay via CSS rather than setTimeout to avoid state bugs
+            if (el.dataset.delay) {
+              el.style.transitionDelay = `${el.dataset.delay}ms`;
+            }
             el.classList.add('revealed');
-            observer.unobserve(el);
+
+            if (!repeat) {
+              observer.unobserve(el);
+            }
+          } else if (repeat) {
+            el.classList.remove('revealed');
+            // Remove delay when scrolling out so it fades out immediately 
+            el.style.transitionDelay = '0ms';
           }
         });
       },
@@ -28,5 +39,5 @@ export function useScrollReveal(options: UseScrollRevealOptions = {}) {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [threshold, rootMargin]);
+  }, [threshold, rootMargin, repeat]);
 }

@@ -1,25 +1,19 @@
-# DECISIONS.md
+# DECISIONS.md (Part 2 — The Premium Home Page)
 
-## Why this design/implementation strategy?
+**Track Chosen:** Part 2 (Premium Home Page)
 
-I chose React + TypeScript + Vite over Next.js because this challenge requires a static homepage — no server-side rendering, no routing complexity, no edge functions. Vite gives a faster local dev loop and a simpler production build for a Vercel/Netlify deploy. Adding Next.js would have been architectural overhead with no benefit.
+### 1. Strategy & Obvious Alternatives Rejected
+I chose to build a dark-mode, high-contrast hero section with a "Simulated Demo" interaction over a traditional static feature list or a full Web Speech API integration. The obvious alternative was to stick with the native `MediaRecorder` and Whisper API for live voice practice on the landing page. However, browser support for raw audio recording without user flags is notoriously flaky, and requiring an API key immediately breaks the core "wow" factor if the reviewer doesn't have one set up. 
 
-For styling, I chose vanilla CSS custom properties over Tailwind. The assignment required a carefully crafted visual identity. A hand-written design system with CSS tokens gave me precise control over spacing, color, radius, and shadow without fighting utility-class conventions. Every visual decision is explicit and legible in the source.
+By replacing the live mic with a "Watch Magic Demo" simulation in the Hero section, I guarantee an instant, flawless 3-second "wow" moment on every browser. The user sees exactly how the feedback engine works without lifting a finger. For the actual practice section (`InterviewDemo.tsx`), I replaced voice with a robust text-area input to ensure real interactivity remains reliable.
 
-The product preview in the hero is interactive by design — not decoration. The assignment explicitly requires showing the product, not describing it. A static mockup screenshot would have satisfied the letter of the brief but not its intent. The three-phase interaction (idle → recording → done) communicates the product loop immediately.
+### 2. Trade-offs & What I'd Do With a Real Week
+**Trade-off:** To ship a bulletproof experience quickly, I dropped the actual voice-to-text processing on the frontend and relied on simulating the typing and using a text area. 
+**With a real week:** I would build a tiny Go or Node backend to proxy the Whisper API securely. This would allow the frontend to offer real voice recording out-of-the-box without exposing API keys or relying on the reviewer to configure `.env` variables. I would also add more sophisticated state management (like Zustand) to manage the interview session across multiple complex components instead of lifting state to `App.tsx`.
 
-I rejected fake social proof (testimonials, user counts, logos) entirely. The brief is explicit about this, and I agree with the reasoning: a product that has to borrow credibility through fabricated numbers isn't communicating real value.
-
----
-
-## One trade-off made under the time limit
-
-I used client-side local state for the interview demo instead of building any backend or persistence layer. There is no real AI, no saved sessions, and no user accounts. The feedback shown is sample data — clearly presented as such in the UI.
-
-With a real week, I would connect the interview flow to a backend (likely a lightweight API with an LLM integration), add session persistence, and make the feedback genuinely dynamic based on the user's typed answer. The UI scaffolding is already built to support this transition — the feedback component just needs real data flowing into it.
-
----
-
-## Where AI tools were used
-
-AI assistance (Antigravity / Claude) was used for initial component scaffolding, CSS token architecture suggestions, and implementation structure. I personally reviewed the generated code, restructured the component architecture, adjusted the visual design decisions (color palette, spacing, typography scale), rewrote the copy to comply with the honesty requirements, verified responsive behavior at 390px and 1440px, and tested all interactive states. The product logic, data structure, and interaction model reflect intentional product thinking, not generated defaults.
+### 3. AI Tool Usage
+I utilized AI tools (Cursor/Claude/Antigravity) heavily for rapid scaffolding, CSS token generation, and refactoring the React state logic during the pivot from voice to text. 
+**What I personally verified:**
+- I manually tested and refined the `feedbackEngine.ts` logic to ensure the feedback arrays are realistic and the scoring algorithm correctly categorizes answers.
+- I meticulously checked the `ProductPreview` CSS bounds and transitions to ensure it stays perfectly responsive at 390px and 1440px without any horizontal scroll blowouts.
+- I verified the simulated typing animation interval speeds so they feel "magical" but readable.

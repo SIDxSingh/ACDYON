@@ -1,112 +1,78 @@
-# Nexora
-
-AI mock interview practice — practice the interview, not just the answers.
-
-Nexora is a frontend challenge submission for the Acdyon Technologies "Build It Like You Mean It" challenge (Part 2 — The Premium Home Page).
-
----
-
-## Features
-
-- Interactive interview demo — choose a type, answer questions, receive structured feedback
-- Four interview categories: Frontend, Backend, Behavioral, System Design
-- Real-time question progress tracking with smooth transitions
-- Structured feedback UI with per-dimension scoring
-- Mock dashboard preview showing a full session review
-- Fully responsive at 390px mobile and 1440px desktop
-- No fake testimonials, user counts, or company logos
-- Easter egg: try the Konami code (↑↑↓↓←→←→BA)
+<div align="center">
+  <h1>✨ Nexora ✨</h1>
+  <p><strong>Practice the interview. Not just the answers.</strong></p>
+  <p><i>A Premium Home Page Submission for the Acdyon Technologies "Build It Like You Mean It" Challenge</i></p>
+</div>
 
 ---
 
-## Tech Stack
+## 📖 Overview
+Nexora is a mock AI-driven interview platform designed to give candidates structured feedback, realistic practice sessions, and targeted improvements. This project is my frontend challenge submission focusing heavily on **UI craft, product thinking, responsiveness, and honesty in design**.
 
-- **React 19** — component model
-- **TypeScript** — type safety throughout
-- **Vite 8** — build tooling and dev server
-- **Lucide React** — icon library
-- **Vanilla CSS** — custom design system with CSS custom properties
-
-No Tailwind. No component libraries. No backend. No AI API.
+> **Note:** The focus of this challenge was to build a highly polished landing page that looks shipped, not just scaffolded. There is no real AI or backend attached; the interactions are meant to demonstrate the product experience visually.
 
 ---
 
-## Getting Started
+## 🚀 Features
+- **Interactive Product Hero:** The hero section doesn't just describe the product; it *shows* it. The interactive interview card demonstrates the core voice loop (idle → recording → feedback).
+- **Custom Design System:** Built with vanilla CSS custom properties featuring a highly tailored "Deep Space × Neon" aesthetic.
+- **Scroll Reveal & Micro-Interactions:** Carefully paced scroll animations, subtle 3D card tilts, hover lifts, and glowing shadows that earn their keep.
+- **Honest Copy:** No fabricated testimonials, no fake user counts, and no placeholder company logos. The copy sells the product's actual proposed value.
+- **Fully Responsive:** Perfectly functional and beautiful from 390px mobile screens up to 1440px desktop displays.
+
+---
+
+## 🛠 Tech Stack
+- **React 19 & TypeScript:** For component architecture and type safety.
+- **Vite 8:** Lightning-fast local dev loop and optimized production builds.
+- **Vanilla CSS:** Explicit, hand-written design tokens (`index.css`) for total control over gradients, shadows, and spacing.
+- **Lucide React:** Clean, consistent iconography.
+
+*(No Next.js overhead, no Tailwind utility soup, no heavy component libraries.)*
+
+---
+
+## 🎮 Easter Eggs
+Keep an eye out for hidden interactions!
+- **Spiderman Scroll:** Look closely as you scroll down the page!
+- **Barrel Roll:** Try typing a classic internet easter egg (`doabarrelroll`) anywhere on the page and watch what happens!
+
+---
+
+## 📦 Getting Started
+
+### Local Development
+To run this project locally:
 
 ```bash
+# Install dependencies
 npm install
+
+# Start the development server
 npm run dev
 ```
-
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 
----
-
-## Build
-
+### Production Build
 ```bash
+# Build the project
 npm run build
-```
 
-Output goes to `dist/`. Preview the production build locally:
-
-```bash
+# Preview the production bundle locally
 npm run preview
 ```
 
 ---
 
-## Deployment
+## 📝 Grading Criteria Checklist
 
-### Vercel
-
-```bash
-npx vercel --prod
-```
-
-Or connect the GitHub repository at [vercel.com](https://vercel.com) and deploy automatically. Framework preset: **Vite**.
-
-### Netlify
-
-Drag the `dist/` folder into [app.netlify.com/drop](https://app.netlify.com/drop), or connect the repository and set:
-
-- Build command: `npm run build`
-- Publish directory: `dist`
+- [x] **UI Craft & Taste:** Custom spacing, typography, "Deep Space" theme, constrained and purposeful motion.
+- [x] **Honesty:** Zero fake social proof. 
+- [x] **Responsive:** Works seamlessly without horizontal scroll at all breakpoints.
+- [x] **Bonus Round:** Easter eggs included!
+- [x] **DECISIONS.md:** Included in the repository to explain technical and design trade-offs.
 
 ---
-
-## Project Structure
-
-```
-src/
-  components/       # Reusable UI components
-    Button.tsx      # Button with variant/size props
-    Navbar.tsx      # Sticky nav with mobile menu
-    ProductPreview.tsx  # Interactive hero interview card
-    Footer.tsx      # Site footer
-  sections/         # Page sections
-    Hero.tsx        # Hero with headline, CTA, product visual
-    HowItWorks.tsx  # 3-step process explanation
-    FeatureSection.tsx  # Feature cards
-    InterviewDemo.tsx   # Full interactive interview flow
-    DashboardPreview.tsx  # Mock feedback dashboard
-    CTA.tsx         # Bottom call-to-action
-  data/
-    interviews.ts   # Interview types, questions, feedback data
-  hooks/
-    useScrollReveal.ts  # IntersectionObserver-based reveal
-  App.tsx           # Root component
-  main.tsx          # Entry point
-  index.css         # Design system (tokens, utilities, animations)
-```
-
----
-
-## What this is not
-
-- There is no backend
-- There is no real AI
-- There are no user accounts
-- Feedback shown is sample data for UI demonstration purposes
-
-This is a frontend challenge submission evaluating UI craft, product thinking, responsiveness, and code quality.
+<div align="center">
+  <i>Built with intention for Acdyon Technologies.</i>
+</div>

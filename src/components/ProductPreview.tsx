@@ -1,50 +1,27 @@
 import { useState, useCallback, useRef } from 'react';
-import { Mic, MicOff, ChevronRight, AlertCircle } from 'lucide-react';
+import { Play, ChevronRight } from 'lucide-react';
 import { questionSets } from '../data/interviews';
 import { analyseSession, type Rating } from '../utils/feedbackEngine';
-import { useAudioRecorder } from '../hooks/useAudioRecorder';
 
-const RATING_STYLE: Record<Rating, { color: string; bg: string }> = {
-  'Strong':     { color: '#15803d', bg: '#dcfce7' },
-  'Improving':  { color: '#92400e', bg: '#fef3c7' },
-  'Needs work': { color: '#991b1b', bg: '#fee2e2' },
+const RATING_STYLE: Record<Rating, string> = {
+  'Strong': 'badge-green',
+  'Improving': 'badge-amber',
+  'Needs work': 'badge-red',
 };
 
-// Web Speech API type shim
-interface ISpeechRecognition extends EventTarget {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  start(): void;
-  stop(): void;
-  onresult: ((event: SpeechRecognitionEvent) => void) | null;
-  onerror: ((event: Event) => void) | null;
-  onend: (() => void) | null;
-}
-declare global {
-  interface Window {
-    SpeechRecognition?: new () => ISpeechRecognition;
-    webkitSpeechRecognition?: new () => ISpeechRecognition;
-  }
-}
+type Phase = 'idle' | 'simulating' | 'feedback' | 'overall-feedback';
 
-function getSpeechRecognition(): (new () => ISpeechRecognition) | null {
-  return window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null;
-}
-
-type Phase = 'idle' | 'recording' | 'feedback';
+const IDEAL_ANSWER = "I would optimize the React application by first identifying performance bottlenecks using the React Profiler. Then, I'd implement useMemo and useCallback to prevent unnecessary re-renders, and ensure state is localized to the components that actually need it. For large lists, I would definitely add virtual scrolling.";
 
 export function ProductPreview() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('idle');
   const [transcript, setTranscript] = useState('');
-  const [interimTranscript, setInterimTranscript] = useState('');
   const [feedbackData, setFeedbackData] = useState<ReturnType<typeof analyseSession> | null>(null);
+  const [overallFeedbackData, setOverallFeedbackData] = useState<ReturnType<typeof analyseSession> | null>(null);
   const [transitioning, setTransitioning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  
-  // For Firefox text fallback
-  const [fallbackText, setFallbackText] = useState('');
+
+  const allAnswersRef = useRef<string[]>([]);
 
   // For 3D Tilt
   const cardRef = useRef<HTMLDivElement>(null);
@@ -53,16 +30,15 @@ export function ProductPreview() {
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
+
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    
-    // Rotate slightly based on mouse position relative to center
-    const rotateX = ((y - centerY) / centerY) * -4; // max -4deg to 4deg
+
+    const rotateX = ((y - centerY) / centerY) * -4; 
     const rotateY = ((x - centerX) / centerX) * 4;
-    
+
     cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-    cardRef.current.style.transition = 'none'; // remove transition during movement
+    cardRef.current.style.transition = 'none'; 
   }, []);
 
   const handleMouseLeave = useCallback(() => {
@@ -71,130 +47,67 @@ export function ProductPreview() {
     cardRef.current.style.transition = 'transform 0.5s var(--ease-spring)';
   }, []);
 
-  const recognitionRef = useRef<ISpeechRecognition | null>(null);
-  const finalTranscriptRef = useRef('');
-
   const questions = questionSets.frontend;
   const current = questions[questionIndex];
   const total = questions.length;
   const progress = ((questionIndex + 1) / total) * 100;
 
-  const audioRecorder = useAudioRecorder({
-    onTranscription: (text) => {
-      finalTranscriptRef.current += text + ' ';
-      setTranscript(finalTranscriptRef.current);
-      
-      const finalText = finalTranscriptRef.current.trim();
-      if (finalText.length < 10) {
-        setError('Too little was captured. Please speak clearly for a few seconds.');
-        setPhase('idle');
-        return;
-      }
-      
-      const result = analyseSession([finalText], 'frontend');
-      setFeedbackData(result);
-      setPhase('feedback');
-    },
-    onError: (err) => {
-      setError(err);
-      setPhase('idle');
-    }
-  });
-
-  const isNativeSupported = getSpeechRecognition() !== null;
-  const isSupported = true; // Now always supported via fallback
-
-  const startRecording = useCallback(() => {
-    setError(null);
+  const simulateDemo = useCallback(() => {
+    setPhase('simulating');
     setTranscript('');
-    setInterimTranscript('');
-    finalTranscriptRef.current = '';
-
-    const SpeechRecognition = getSpeechRecognition();
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = 'en-US';
-
-      recognition.onresult = (event: SpeechRecognitionEvent) => {
-        let interim = '';
-        let finalPart = '';
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result.isFinal) {
-            finalPart += result[0].transcript + ' ';
-          } else {
-            interim += result[0].transcript;
-          }
-        }
-
-        if (finalPart) {
-          finalTranscriptRef.current += finalPart;
-          setTranscript(finalTranscriptRef.current);
-        }
-        setInterimTranscript(interim);
-      };
-
-      recognition.onerror = () => {
-        setError('Microphone access denied or not available. Please allow microphone access and try again.');
-        setPhase('idle');
-      };
-
-      recognition.onend = () => {
-        setInterimTranscript('');
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-      setPhase('recording');
-    } else {
-      audioRecorder.startRecording();
-      setPhase('recording');
-    }
-  }, [audioRecorder]);
-
-  const stopRecording = useCallback(() => {
-    const SpeechRecognition = getSpeechRecognition();
-    if (SpeechRecognition) {
-      recognitionRef.current?.stop();
-      setInterimTranscript('');
-
-      const finalText = finalTranscriptRef.current.trim();
-      if (finalText.length < 10) {
-        setError('Too little was captured. Please speak clearly for a few seconds.');
-        setPhase('idle');
-        return;
+    
+    let i = 0;
+    const interval = setInterval(() => {
+      setTranscript(IDEAL_ANSWER.slice(0, i));
+      i += 3; // Type 3 characters at a time for speed
+      if (i > IDEAL_ANSWER.length) {
+        clearInterval(interval);
+        setTranscript(IDEAL_ANSWER);
+        
+        // Show feedback after a brief pause
+        setTimeout(() => {
+          const result = analyseSession([IDEAL_ANSWER], 'frontend');
+          setFeedbackData(result);
+          setPhase('feedback');
+        }, 500);
       }
-
-      const result = analyseSession([finalText], 'frontend');
-      setFeedbackData(result);
-      setPhase('feedback');
-    } else {
-      audioRecorder.stopRecording();
-      setPhase('idle'); // Processing happens in background, UI might show idle or a processing state.
-    }
-  }, [audioRecorder]);
+    }, 20);
+  }, []);
 
   const handleNext = useCallback(() => {
     setTransitioning(true);
     setTimeout(() => {
-      setQuestionIndex((i) => (i + 1) % total);
-      setPhase('idle');
+      allAnswersRef.current.push(IDEAL_ANSWER);
+
+      if (questionIndex === total - 1) {
+        const result = analyseSession(allAnswersRef.current, 'frontend');
+        setOverallFeedbackData(result);
+        setPhase('overall-feedback');
+      } else {
+        setQuestionIndex((i) => i + 1);
+        setPhase('idle');
+      }
+
       setTranscript('');
-      setInterimTranscript('');
       setFeedbackData(null);
-      setError(null);
-      finalTranscriptRef.current = '';
       setTransitioning(false);
     }, 280);
-  }, [total]);
+  }, [total, questionIndex]);
 
-  const wordCount = (transcript + ' ' + interimTranscript)
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length > 0).length;
+  const handleRestart = useCallback(() => {
+    setTransitioning(true);
+    setTimeout(() => {
+      allAnswersRef.current = [];
+      setQuestionIndex(0);
+      setPhase('idle');
+      setTranscript('');
+      setFeedbackData(null);
+      setOverallFeedbackData(null);
+      setTransitioning(false);
+    }, 280);
+  }, []);
+
+  const wordCount = transcript.trim().split(/\s+/).filter((w) => w.length > 0).length;
 
   return (
     <div
@@ -205,21 +118,21 @@ export function ProductPreview() {
       style={{
         borderRadius: 'var(--radius-xl)',
         overflow: 'hidden',
-        boxShadow: 'var(--shadow-lg)',
-        border: '1px solid var(--border)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.05)',
         userSelect: 'none',
         transition: 'transform 0.5s var(--ease-spring)',
         transformStyle: 'preserve-3d',
         willChange: 'transform',
       }}
-      aria-label="Nexora voice interview preview"
+      aria-label="Nexora interactive preview"
     >
       {/* Browser chrome */}
       <div
         style={{
-          background: 'var(--bg-subtle)',
+          background: 'rgba(255,255,255,0.02)',
           padding: '12px 16px',
-          borderBottom: '1px solid var(--border)',
+          borderBottom: '1px solid rgba(255,255,255,0.05)',
           display: 'flex',
           alignItems: 'center',
           gap: 8,
@@ -233,8 +146,9 @@ export function ProductPreview() {
         <div
           style={{
             flex: 1,
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border)',
+            background: 'rgba(0,0,0,0.3)',
+            border: '1px solid rgba(255,255,255,0.05)',
+            boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.5)',
             borderRadius: 6,
             padding: '3px 10px',
             fontSize: '0.75rem',
@@ -260,7 +174,7 @@ export function ProductPreview() {
                 letterSpacing: '0.08em',
               }}
             >
-              Voice Interview
+              Interactive Demo
             </div>
             <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: 1 }}>
               Frontend Developer
@@ -273,7 +187,7 @@ export function ProductPreview() {
 
         {/* Progress bar */}
         <div
-          style={{ height: 3, background: 'var(--border)', borderRadius: 2, marginBottom: 18, overflow: 'hidden' }}
+          style={{ height: 4, background: 'rgba(255,255,255,0.1)', borderRadius: 2, marginBottom: 18, overflow: 'hidden' }}
           role="progressbar"
           aria-valuenow={questionIndex + 1}
           aria-valuemin={1}
@@ -283,7 +197,8 @@ export function ProductPreview() {
             style={{
               height: '100%',
               width: `${progress}%`,
-              background: 'var(--accent)',
+              background: 'var(--gradient-primary)',
+              boxShadow: '0 0 10px rgba(6, 182, 212, 0.5)',
               borderRadius: 2,
               transition: 'width 0.4s ease',
             }}
@@ -313,34 +228,14 @@ export function ProductPreview() {
           </p>
         </div>
 
-        {/* Error */}
-        {error && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: 10,
-              padding: '10px 12px',
-              background: '#fee2e2',
-              border: '1px solid #fecaca',
-              borderRadius: 'var(--radius-md)',
-              marginBottom: 12,
-            }}
-            role="alert"
-          >
-            <AlertCircle size={15} color="#991b1b" style={{ flexShrink: 0, marginTop: 1 }} />
-            <p style={{ fontSize: '0.8125rem', color: '#991b1b', lineHeight: 1.5 }}>{error}</p>
-          </div>
-        )}
-
-        {/* Transcript display — idle or recording */}
-        {phase !== 'feedback' && isSupported && (
+        {/* Transcript display — idle or simulating */}
+        {phase !== 'feedback' && phase !== 'overall-feedback' && (
           <div
             style={{
               minHeight: 68,
               padding: '10px 12px',
-              background: 'var(--bg-subtle)',
-              border: `1.5px solid ${phase === 'recording' ? '#fca5a5' : 'var(--border)'}`,
+              background: 'rgba(0,0,0,0.2)',
+              border: `1.5px solid ${phase === 'simulating' ? 'rgba(139, 92, 246, 0.5)' : 'rgba(255,255,255,0.05)'}`,
               borderRadius: 'var(--radius-md)',
               marginBottom: 14,
               transition: 'border-color 0.2s ease',
@@ -349,37 +244,27 @@ export function ProductPreview() {
             aria-live="polite"
             aria-label="Live speech transcript"
           >
-            {/* Recording pulse ring */}
-            {phase === 'recording' && (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: 10,
-                  right: 10,
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  background: '#ef4444',
-                  display: 'inline-block',
-                  animation: 'pulse-dot 1.2s ease infinite',
-                }}
-                aria-hidden="true"
-              />
-            )}
-
             {/* Empty / idle state */}
             {phase === 'idle' && !transcript && (
               <span style={{ fontSize: '0.8125rem', color: 'var(--text-tertiary)', fontStyle: 'italic' }}>
-                Press the mic and speak your answer…
+                Click 'Speaking demo' to see how Nexora analyzes answers…
               </span>
             )}
 
             {/* Transcript text */}
-            {(transcript || interimTranscript) && (
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', lineHeight: 1.6, margin: 0, paddingRight: 20 }}>
+            {transcript && (
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', lineHeight: 1.6, margin: 0 }}>
                 {transcript}
-                {interimTranscript && (
-                  <span style={{ color: 'var(--text-tertiary)' }}>{interimTranscript}</span>
+                {phase === 'simulating' && (
+                  <span style={{ 
+                    display: 'inline-block', 
+                    width: '3px', 
+                    height: '1em', 
+                    backgroundColor: 'var(--accent)', 
+                    verticalAlign: 'middle',
+                    marginLeft: '4px',
+                    animation: 'pulse-dot 1s infinite'
+                  }} />
                 )}
               </p>
             )}
@@ -394,83 +279,48 @@ export function ProductPreview() {
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                {wordCount} words captured
+                {wordCount} words
               </div>
             )}
           </div>
         )}
 
-        {/* Mic controls — idle + recording */}
-        {phase !== 'feedback' && isSupported && (
+        {/* Controls — idle only */}
+        {phase === 'idle' && (
           <div style={{ display: 'flex', gap: 10, marginBottom: 4 }}>
-            {phase === 'idle' && (
-              <button
-                id="preview-mic-start"
-                onClick={startRecording}
-                aria-label="Start speaking your answer"
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  padding: '11px 16px',
-                  background: 'var(--accent)',
-                  color: '#fff',
-                  borderRadius: 'var(--radius-md)',
-                  fontFamily: 'inherit',
-                  fontSize: '0.875rem',
-                  fontWeight: 600,
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'background 0.18s ease, transform 0.1s ease',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent-hover)';
-                  (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.background = 'var(--accent)';
-                  (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)';
-                }}
-              >
-                <Mic size={15} />
-                Start speaking
-              </button>
-            )}
-
-            {phase === 'recording' && (
-              <>
-                <button
-                  id="preview-mic-stop"
-                  onClick={stopRecording}
-                  aria-label="Stop recording and see feedback"
-                  style={{
-                    flex: 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                    padding: '11px 16px',
-                    background: '#dc2626',
-                    color: '#fff',
-                    borderRadius: 'var(--radius-md)',
-                    fontFamily: 'inherit',
-                    fontSize: '0.875rem',
-                    fontWeight: 600,
-                    border: 'none',
-                    cursor: 'pointer',
-                    animation: 'none',
-                    transition: 'background 0.18s ease',
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#b91c1c'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#dc2626'; }}
-                >
-                  <MicOff size={15} />
-                  Stop &amp; see feedback
-                </button>
-              </>
-            )}
+            <button
+              onClick={simulateDemo}
+              aria-label="Watch Demo"
+              style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '11px 16px',
+                background: 'var(--gradient-primary)',
+                color: '#fff',
+                borderRadius: 'var(--radius-md)',
+                fontFamily: 'inherit',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                border: 'none',
+                cursor: 'pointer',
+                boxShadow: '0 4px 12px rgba(139, 92, 246, 0.3)',
+                transition: 'transform 0.1s ease, box-shadow 0.2s ease',
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)';
+                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 6px 16px rgba(139, 92, 246, 0.5)';
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)';
+                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 4px 12px rgba(139, 92, 246, 0.3)';
+              }}
+            >
+              <Play size={15} fill="currentColor" />
+              Speaking demo
+            </button>
           </div>
         )}
 
@@ -520,18 +370,7 @@ export function ProductPreview() {
                         {d.note}
                       </p>
                     </div>
-                    <span
-                      style={{
-                        fontSize: '0.6875rem',
-                        fontWeight: 700,
-                        color: s.color,
-                        background: s.bg,
-                        padding: '2px 8px',
-                        borderRadius: 100,
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
-                      }}
-                    >
+                    <span className={`badge ${s}`} style={{ flexShrink: 0 }}>
                       {d.rating}
                     </span>
                   </div>
@@ -540,7 +379,6 @@ export function ProductPreview() {
             </div>
 
             <button
-              id="preview-next-btn"
               onClick={handleNext}
               aria-label="Try next question"
               style={{
@@ -550,9 +388,9 @@ export function ProductPreview() {
                 gap: 6,
                 width: '100%',
                 padding: '10px 16px',
-                background: 'var(--bg-subtle)',
+                background: 'rgba(255,255,255,0.05)',
                 color: 'var(--text-primary)',
-                border: '1px solid var(--border)',
+                border: '1px solid rgba(255,255,255,0.1)',
                 borderRadius: 'var(--radius-md)',
                 fontFamily: 'inherit',
                 fontSize: '0.875rem',
@@ -560,10 +398,104 @@ export function ProductPreview() {
                 cursor: 'pointer',
                 transition: 'background 0.18s ease',
               }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--border)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-subtle)'; }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.1)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.05)'; }}
             >
-              Next question <ChevronRight size={14} />
+              {questionIndex === total - 1 ? 'See Overall Feedback' : 'Next question'} <ChevronRight size={14} />
+            </button>
+          </div>
+        )}
+
+        {/* Overall Feedback phase */}
+        {phase === 'overall-feedback' && overallFeedbackData && (
+          <div style={{ animation: 'fadeUp 0.3s ease forwards' }}>
+            <div style={{ marginBottom: 16 }}>
+              <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', marginBottom: 4 }}>Overall Feedback</h3>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>You've completed all {total} questions. Here is your holistic evaluation.</p>
+            </div>
+
+            {/* Dimension scores */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
+              {overallFeedbackData.dimensions.slice(0, 3).map((d) => {
+                const s = RATING_STYLE[d.rating];
+                return (
+                  <div
+                    key={d.dimension}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      padding: '7px 10px',
+                      background: 'var(--bg-subtle)',
+                      borderRadius: 'var(--radius-sm)',
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                        {d.dimension}
+                      </span>
+                      <p style={{ fontSize: '0.6875rem', color: 'var(--text-tertiary)', marginTop: 1 }}>
+                        {d.note}
+                      </p>
+                    </div>
+                    <span className={`badge ${s}`} style={{ flexShrink: 0 }}>
+                      {d.rating}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Strengths & Improvements */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}>
+              <div>
+                <h4 style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', marginBottom: 6 }}>Strengths</h4>
+                <ul style={{ margin: 0, paddingLeft: 16, fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  {overallFeedbackData.strengths.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', marginBottom: 6 }}>Areas to Improve</h4>
+                <ul style={{ margin: 0, paddingLeft: 16, fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  {overallFeedbackData.improvements.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <button
+              onClick={handleRestart}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                width: '100%',
+                padding: '10px 16px',
+                background: 'var(--gradient-primary)',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 'var(--radius-md)',
+                fontFamily: 'inherit',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'transform 0.1s ease, box-shadow 0.2s ease',
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)';
+                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 6px 16px rgba(139, 92, 246, 0.5)';
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)';
+                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 4px 12px rgba(139, 92, 246, 0.3)';
+              }}
+            >
+              Start Again
             </button>
           </div>
         )}

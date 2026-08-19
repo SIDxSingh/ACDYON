@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function SpidermanScroll() {
   const [scrollY, setScrollY] = useState(0);
@@ -47,12 +47,14 @@ export function SpidermanScroll() {
       {/* Spiderman Figure */}
       <div 
         style={{
-          transform: `translateY(-2px)`, // slight overlap
-          filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.1))',
-          transition: 'transform 0.1s ease-out'
+          transform: `translateY(-4px)`, // slight overlap
+          filter: 'drop-shadow(0px 6px 8px rgba(0,0,0,0.2))',
+          transition: 'transform 0.1s ease-out',
+          display: 'flex',
+          justifyContent: 'center'
         }}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="80" height="80">
           {/* Web attachment point */}
           <circle cx="24" cy="4" r="2" fill="#e0e0e0" />
           

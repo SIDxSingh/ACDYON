@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Hero } from './sections/Hero';
@@ -9,9 +9,10 @@ import { DashboardPreview } from './sections/DashboardPreview';
 import { CTA } from './sections/CTA';
 import { type SessionFeedback } from './utils/feedbackEngine';
 import { SpidermanScroll } from './components/SpidermanScroll';
+import { EasterEgg } from './components/EasterEgg';
+import { AnimatedBackground } from './components/AnimatedBackground';
+import { useScrollReveal } from './hooks/useScrollReveal';
 import './index.css';
-
-
 
 function App() {
   // Shared session result — set by InterviewDemo, consumed by DashboardPreview
@@ -27,25 +28,8 @@ function App() {
     }, 400);
   };
 
-  // Scroll reveal
-  useEffect(() => {
-    const elements = document.querySelectorAll('[data-reveal]');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const el = entry.target as HTMLElement;
-            const delay = parseInt(el.dataset.delay || '0', 10);
-            setTimeout(() => el.classList.add('revealed'), delay);
-            observer.unobserve(el);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  // Scroll reveal handles fading elements in and out repeatedly on scroll
+  useScrollReveal();
 
 
 
@@ -55,9 +39,14 @@ function App() {
 
       <main id="main-content">
         <Hero />
-        <HowItWorks />
-        <FeatureSection />
-        <InterviewDemo onSessionComplete={handleSessionComplete} />
+
+        <div style={{ position: 'relative' }}>
+          <AnimatedBackground />
+          <HowItWorks />
+          <FeatureSection />
+          <InterviewDemo onSessionComplete={handleSessionComplete} />
+        </div>
+
         <DashboardPreview session={lastSession} interviewType={lastSessionType} />
         <CTA />
       </main>
@@ -67,6 +56,7 @@ function App() {
 
 
       <SpidermanScroll />
+      <EasterEgg />
     </>
   );
 }

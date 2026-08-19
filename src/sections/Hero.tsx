@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { Button } from '../components/Button';
 import { ProductPreview } from '../components/ProductPreview';
+import { TypewriterGroup } from '../components/TypewriterGroup';
 
 export function Hero() {
   const scrollToPractice = () => {
@@ -15,27 +16,24 @@ export function Hero() {
       id="hero"
       aria-label="Hero section"
       style={{
-        paddingTop: 'clamp(96px, 14vw, 140px)',
+        paddingTop: 'clamp(112px, 12vw, 144px)',
         paddingBottom: 'clamp(64px, 8vw, 96px)',
         overflow: 'hidden',
         position: 'relative',
       }}
     >
-      {/* Subtle background accent blob — purely decorative */}
+      {/* Animated deep space orbs */}
       <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '-10%',
-          right: '-5%',
-          width: 'clamp(300px, 40vw, 560px)',
-          height: 'clamp(300px, 40vw, 560px)',
-          borderRadius: '50%',
-          background:
-            'radial-gradient(circle, rgba(91,79,255,0.07) 0%, transparent 70%)',
-          pointerEvents: 'none',
-          animation: 'accentPulse 6s ease-in-out infinite',
-        }}
+        className="orb orb-1"
+        style={{ top: '10%', left: '20%', width: '300px', height: '300px' }}
+      />
+      <div
+        className="orb orb-2"
+        style={{ top: '40%', right: '10%', width: '400px', height: '400px', animationDelay: '-5s' }}
+      />
+      <div
+        className="orb orb-3"
+        style={{ bottom: '-10%', left: '30%', width: '250px', height: '250px', animationDelay: '-10s' }}
       />
 
       <div className="container">
@@ -56,11 +54,17 @@ export function Hero() {
             </div>
 
             {/* Headline */}
-            <h1 className="heading-xl hero-headline-anim" style={{ marginBottom: 24 }}>
-              Practice the interview.{' '}
-              <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>
-                Not just the answers.
-              </span>
+            <h1 className="heading-lg" style={{ marginBottom: 24, minHeight: '2.5em' }}>
+              <TypewriterGroup 
+                typingSpeed={40}
+                delayBeforeStart={400}
+                loop={true}
+                loopDelay={1000}
+                segments={[
+                  { text: 'Practice the interview. ' },
+                  { text: 'Not just the answers.', className: 'text-gradient', style: { fontWeight: 800 } }
+                ]}
+              />
             </h1>
 
             {/* Body */}

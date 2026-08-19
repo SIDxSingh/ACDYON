@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight, AlertCircle, Send } from 'lucide-react';
 import { interviewTypes, questionSets } from '../data/interviews';
 import { analyseSession, type SessionFeedback, type Rating } from '../utils/feedbackEngine';
 
@@ -9,9 +9,9 @@ interface InterviewDemoProps {
 
 // ── Rating colour map ─────────────────────────────────────────────────────────
 const RATING_STYLE: Record<Rating, { color: string; bg: string }> = {
-  'Strong':      { color: '#15803d', bg: '#dcfce7' },
-  'Improving':   { color: '#92400e', bg: '#fef3c7' },
-  'Needs work':  { color: '#991b1b', bg: '#fee2e2' },
+  'Strong': { color: '#15803d', bg: '#dcfce7' },
+  'Improving': { color: '#92400e', bg: '#fef3c7' },
+  'Needs work': { color: '#991b1b', bg: '#fee2e2' },
 };
 
 type DemoPhase = 'select' | 'interview' | 'feedback';
@@ -21,6 +21,7 @@ export function InterviewDemo({ onSessionComplete }: InterviewDemoProps) {
   const [selectedType, setSelectedType] = useState('frontend');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [currentAnswer, setCurrentAnswer] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [allAnswers, setAllAnswers] = useState<string[]>([]);
   const [transitioning, setTransitioning] = useState(false);
   const [feedback, setFeedback] = useState<SessionFeedback | null>(null);
@@ -31,13 +32,20 @@ export function InterviewDemo({ onSessionComplete }: InterviewDemoProps) {
   const startInterview = useCallback(() => {
     setQuestionIndex(0);
     setCurrentAnswer('');
+    setError(null);
     setAllAnswers([]);
     setFeedback(null);
     setDemoPhase('interview');
   }, []);
 
   const handleNext = useCallback(() => {
-    const saved = [...allAnswers, currentAnswer];
+    const finalAnswer = currentAnswer.trim();
+    if (finalAnswer.split(/\s+/).filter(w => w.length > 0).length < 10) {
+      setError('Please provide a slightly more detailed answer (at least 10 words).');
+      return;
+    }
+
+    const saved = [...allAnswers, finalAnswer];
     setAllAnswers(saved);
 
     if (questionIndex < questions.length - 1) {
@@ -45,6 +53,7 @@ export function InterviewDemo({ onSessionComplete }: InterviewDemoProps) {
       setTimeout(() => {
         setQuestionIndex((i) => i + 1);
         setCurrentAnswer('');
+        setError(null);
         setTransitioning(false);
       }, 300);
     } else {
@@ -61,11 +70,13 @@ export function InterviewDemo({ onSessionComplete }: InterviewDemoProps) {
     setDemoPhase('select');
     setQuestionIndex(0);
     setCurrentAnswer('');
+    setError(null);
     setAllAnswers([]);
     setFeedback(null);
   }, []);
 
-  const canProceed = currentAnswer.trim().length >= 10;
+  const wordCount = currentAnswer.trim().split(/\s+/).filter((w) => w.length > 0).length;
+  const canProceed = wordCount >= 10;
 
   return (
     <section
@@ -284,47 +295,91 @@ export function InterviewDemo({ onSessionComplete }: InterviewDemoProps) {
                 )}
 
                 {/* Answer box */}
-                <div style={{ position: 'relative', marginBottom: 16 }}>
+                <div style={{ position: 'relative', marginBottom: 24 }}>
+                  {error && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 10,
+                        padding: '10px 12px',
+                        background: '#fee2e2',
+                        border: '1px solid #fecaca',
+                        borderRadius: 'var(--radius-md)',
+                        marginBottom: 16,
+                      }}
+                    >
+                      <AlertCircle size={16} color="#991b1b" style={{ flexShrink: 0, marginTop: 2 }} />
+                      <p style={{ fontSize: '0.875rem', color: '#991b1b', lineHeight: 1.5 }}>{error}</p>
+                    </div>
+                  )}
+
                   <textarea
-                    id={`answer-q-${questionIndex}`}
                     value={currentAnswer}
                     onChange={(e) => setCurrentAnswer(e.target.value)}
-                    placeholder="Write your answer here. Feedback is based on what you actually type — a blank or random answer will score poorly."
-                    aria-label="Your answer to the interview question"
-                    rows={5}
+                    placeholder="Type your answer here..."
                     style={{
                       width: '100%',
-                      padding: '12px 14px',
-                      paddingBottom: '30px',
-                      border: '1.5px solid var(--border)',
-                      borderRadius: 'var(--radius-md)',
-                      fontFamily: 'inherit',
-                      fontSize: '0.9375rem',
-                      color: 'var(--text-primary)',
+                      minHeight: 180,
+                      padding: '20px',
                       background: 'var(--bg-surface)',
-                      resize: 'vertical',
-                      outline: 'none',
+                      border: '1.5px solid var(--border)',
+                      borderRadius: 'var(--radius-lg)',
+                      color: 'var(--text-primary)',
+                      fontSize: '1rem',
                       lineHeight: 1.6,
-                      transition: 'border-color 0.18s ease',
+                      fontFamily: 'inherit',
+                      resize: 'vertical',
+                      boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.2)',
+                      transition: 'border-color 0.2s ease',
                     }}
-                    onFocus={(e) => { e.target.style.borderColor = 'var(--accent)'; }}
-                    onBlur={(e) => { e.target.style.borderColor = 'var(--border)'; }}
+                    onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                    onBlur={(e) => (e.target.style.borderColor = 'var(--border)')}
                   />
+
                   {/* Word count */}
-                  <span
+                  <div
                     style={{
-                      position: 'absolute',
-                      bottom: 8,
-                      right: 12,
+                      display: 'flex',
+                      justifyContent: 'flex-end',
+                      marginTop: 8,
                       fontSize: '0.75rem',
                       color: canProceed ? 'var(--text-tertiary)' : '#dc2626',
                       fontVariantNumeric: 'tabular-nums',
                     }}
                     aria-live="polite"
                   >
-                    {currentAnswer.trim().split(/\s+/).filter((w) => w.length > 0).length} words
-                    {!canProceed && currentAnswer.length > 0 && ' — keep writing'}
-                  </span>
+                    {wordCount} words
+                    {!canProceed && wordCount > 0 && ' — (minimum 10 required)'}
+                  </div>
+
+                  {/* Submit Button */}
+                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 24 }}>
+                    <button
+                      onClick={handleNext}
+                      disabled={!canProceed}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 10,
+                        padding: '14px 32px',
+                        background: canProceed ? 'var(--gradient-primary)' : 'var(--bg-subtle)',
+                        color: canProceed ? '#fff' : 'var(--text-tertiary)',
+                        borderRadius: '100px',
+                        fontSize: '1rem',
+                        fontWeight: 600,
+                        boxShadow: canProceed ? '0 8px 24px rgba(139, 92, 246, 0.4)' : 'none',
+                        cursor: canProceed ? 'pointer' : 'not-allowed',
+                        border: '1px solid',
+                        borderColor: canProceed ? 'transparent' : 'var(--border)',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <Send size={18} />
+                      {questionIndex === questions.length - 1 ? 'Finish & See Results' : 'Submit Answer'}
+                    </button>
+                  </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
